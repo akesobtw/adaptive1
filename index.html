@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Кітапхана — Кітап сұрау және беру (Сценарий)</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa7bf; --accent:#60a5fa; --success:#34d399; --danger:#fb7185;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:Inter, system-ui, Arial; background: linear-gradient(180deg,#071029 0%, #071a2b 100%); color:#e6eef8; padding:28px;}
+    .wrap{max-width:900px; margin:0 auto; display:grid; grid-template-columns:1fr 360px; gap:20px;}
+    header{grid-column:1/-1; display:flex; justify-content:space-between; align-items:center}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:6px 0 0; color:var(--muted); font-size:13px}
+
+    .panel{background:var(--card); padding:18px; border-radius:12px; box-shadow:0 6px 20px rgba(2,6,23,0.6);}
+
+    form .row{display:flex; gap:10px; margin-bottom:12px}
+    label{font-size:13px; color:var(--muted); display:block; margin-bottom:6px}
+    input[type=text]{flex:1; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:var(--glass); color:inherit}
+    .controls{display:flex; gap:8px}
+    button{padding:10px 12px; border-radius:8px; border:0; cursor:pointer; background:var(--accent); color:#041025; font-weight:600}
+    button.secondary{background:transparent; border:1px solid rgba(255,255,255,0.06); color:var(--muted)}
+
+    .status{padding:12px; border-radius:8px; margin-top:8px; font-weight:600}
+    .status.info{background:rgba(96,165,250,0.08); color:var(--accent)}
+    .status.err{background:rgba(251,113,133,0.06); color:var(--danger)}
+    .status.ok{background:rgba(52,211,153,0.06); color:var(--success)}
+
+    .sidebar{display:flex; flex-direction:column; gap:12px}
+    .list{max-height:260px; overflow:auto; padding:10px; border-radius:8px; background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+    .book{display:flex; justify-content:space-between; padding:8px; border-radius:8px; margin-bottom:6px; background:rgba(255,255,255,0.01)}
+    .muted{color:var(--muted); font-size:13px}
+
+    table{width:100%; border-collapse:collapse; margin-top:12px}
+    th,td{padding:8px; text-align:left; font-size:13px; color:var(--muted)}
+    th{color:var(--muted)}
+
+    footer{grid-column:1/-1; margin-top:14px; text-align:center; color:var(--muted); font-size:13px}
+
+    @media (max-width:880px){.wrap{grid-template-columns:1fr;}.sidebar{order: -1}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Кітапхана — Қарапайым сценарий</h1>
+        <p class="lead">Кітапты сұрау және беру процесінің логикасын HTML/CSS/JS арқылы модельдейді.
+        </p>
+      </div>
+      <div class="muted">Жай интерфейс — мысал үшін</div>
+    </header>
+
+    <!-- Бас негізгі панель -->
+    <section class="panel">
+      <form id="loanForm">
+        <label for="readerName">Оқырманның аты</label>
+        <input id="readerName" type="text" placeholder="Мысалы: Айдар" required />
+
+        <label for="bookTitle">Кітаптың атауы</label>
+        <input id="bookTitle" type="text" placeholder="Кітаптың атауын енгізіңіз" required />
+
+        <div class="row">
+          <div style="flex:1">
+            <label>Оқырманның қарызы бар ма?</label>
+            <div style="display:flex; gap:8px; align-items:center">
+              <input id="debtCheck" type="checkbox" /> <span class="muted">Қарыз бар (бағдарлама үшін қолмен белгілейді)</span>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="checkBtn" type="button">Сұрау</button>
+            <button id="resetBtn" type="button" class="secondary">Тазарту</button>
+          </div>
+        </div>
+
+        <div id="status" class="status info">Процесті бастау үшін "Сұрау" батырмасын басыңыз.</div>
+      </form>
+
+      <div style="margin-top:12px">
+        <strong>Тіркеу журналындағы соңғы әрекеттер:</strong>
+        <table id="logTable">
+          <thead><tr><th>Күні</th><th>Оқырман</th><th>Кітап</th><th>Нәтиже</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Бүйірлік панель: кітаптар мен жағдай -->
+    <aside class="sidebar">
+      <div class="panel">
+        <strong>Қолжетімді кітаптар (үлгі)</strong>
+        <div class="list" id="booksList"></div>
+      </div>
+
+      <div class="panel">
+        <strong>Нұсқаулық</strong>
+        <ol class="muted" style="padding-left:16px">
+          <li>Оқырманның аты мен кітап атауын енгізіңіз.</li>
+          <li>"Қарыз бар" чекбоксын егер оқырманның ақшалай қарызы болса белгілеңіз.</li>
+          <li>"Сұрау" — процесс іске қосылады: кітап бар-жоқ тексеріледі, шарттар орындалады және нәтижесі тіркеледі.</li>
+        </ol>
+      </div>
+    </aside>
+
+    <footer>Қарапайым демо — локальды деректер (жадта). Кітап деректері localStorage-те сақталады.</footer>
+  </div>
+
+  <script>
+    // Жергілікті кітап қорын анықтаймыз (әр кітаптың count — қанша дана бар)
+    const sampleBooksKey = 'lib_sample_books_v1';
+    const loansKey = 'lib_sample_loans_v1';
+
+    const defaultBooks = [
+      {title:'Абай жолы', count:2},
+      {title:'Қыз Жібек', count:1},
+      {title:'Жизнь и судьба', count:1},
+      {title:'Программирование на JavaScript', count:3}
+    ];
+
+    function loadBooks(){
+      const raw = localStorage.getItem(sampleBooksKey);
+      if(!raw){ localStorage.setItem(sampleBooksKey, JSON.stringify(defaultBooks)); return JSON.parse(JSON.stringify(defaultBooks)); }
+      try{return JSON.parse(raw)}catch(e){ localStorage.setItem(sampleBooksKey, JSON.stringify(defaultBooks)); return defaultBooks }
+    }
+
+    function saveBooks(b){ localStorage.setItem(sampleBooksKey, JSON.stringify(b)); }
+    function loadLoans(){ return JSON.parse(localStorage.getItem(loansKey) || '[]'); }
+    function saveLoans(l){ localStorage.setItem(loansKey, JSON.stringify(l)); }
+
+    let books = loadBooks();
+    let loans = loadLoans();
+
+    const booksList = document.getElementById('booksList');
+    const status = document.getElementById('status');
+    const logBody = document.querySelector('#logTable tbody');
+
+    function renderBooks(){
+      booksList.innerHTML = '';
+      books.forEach(b=>{
+        const el = document.createElement('div'); el.className='book';
+        el.innerHTML = `<div><strong>${escapeHtml(b.title)}</strong><div class="muted">Қолдау: ${b.count}</div></div><div class="muted">${b.count>0? '🟢':'🔴'}</div>`;
+        booksList.appendChild(el);
+      })
+    }
+
+    function renderLogs(){
+      logBody.innerHTML='';
+      loans.slice().reverse().forEach(l=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${l.date}</td><td>${escapeHtml(l.reader)}</td><td>${escapeHtml(l.book)}</td><td>${escapeHtml(l.result)}</td>`;
+        logBody.appendChild(tr);
+      })
+    }
+
+    // Қорытынды күй көрсету
+    function setStatus(text, type='info'){
+      status.textContent = text;
+      status.className = 'status ' + (type==='err'? 'err' : type==='ok' ? 'ok' : 'info');
+    }
+
+    // HTML-қа енгізілген мәтінді қауіпсіздендіру
+    function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+    // Негізгі логика — сұрау батырмасы
+    document.getElementById('checkBtn').addEventListener('click', ()=>{
+      const reader = document.getElementById('readerName').value.trim();
+      const title = document.getElementById('bookTitle').value.trim();
+      const debt = document.getElementById('debtCheck').checked;
+
+      if(!reader || !title){ setStatus('Оқырманның аты мен кітап атауын толтырыңыз.', 'err'); return }
+
+      setStatus('Кітап қоймасынан тексерілуде...', 'info');
+
+      // Шарт 1: кітап бар ма?
+      const bookIndex = books.findIndex(b=> b.title.toLowerCase() === title.toLowerCase());
+      if(bookIndex === -1 || books[bookIndex].count <= 0){
+        // Кітап жоқ
+        setStatus('Кітап жоқ', 'err');
+        recordLog(reader, title, 'Кітап жоқ');
+        return;
+      }
+
+      // Шарт 2: оқырманның қарызы бар ма?
+      if(debt){
+        setStatus('Қарызды өтеңіз', 'err');
+        recordLog(reader, title, 'Қарыз бар — беру мүмкін емес');
+        return;
+      }
+
+      // Бар және қарыз жоқ — кітапты беру
+      books[bookIndex].count -= 1;
+      saveBooks(books);
+      setStatus('Кітап берілді және тіркелді', 'ok');
+      recordLog(reader, title, 'Кітап берілді');
+      renderBooks();
+    });
+
+    // Тазарту
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      document.getElementById('loanForm').reset(); setStatus('Форма тазартылды', 'info');
+    });
+
+    function recordLog(reader, book, result){
+      const entry = { date: (new Date()).toLocaleString(), reader, book, result };
+      loans.push(entry); saveLoans(loans); renderLogs();
+    }
+
+    renderBooks(); renderLogs()
+    window._LIB = {books, loans, saveBooks, saveLoans};
+  </script>
+</body>
+</html>
